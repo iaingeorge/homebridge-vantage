@@ -1,0 +1,20 @@
+{
+  "pluginAlias": "VantageInfusion",
+  "pluginType": "platform",
+  "singular": false,
+  "headerDisplay": "Support for HomeKit by Vantage's Infusion Controller.",
+  "footerDisplay": "This requires your controller to be accessible on the network.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "ipaddress": {
+        "title": "IP Address",
+        "type": "string",
+        "required": true,
+        "format": "hostname"
+      }
+    }
+  },
+  "form": null,
+  "display": null
+}
