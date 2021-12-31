@@ -26,6 +26,7 @@ export class VantageDimmer implements AccessoryPlugin, VantageLoadObjectInterfac
   private saturation: number;
   private hue: number;
   private loadType: string;
+  private dimmable = true;
   private dimmerRequestTimer: any;
 
   name: string;
@@ -81,12 +82,12 @@ export class VantageDimmer implements AccessoryPlugin, VantageLoadObjectInterfac
   }
 
   dispatchOnOffRequest() {
-    this.controller.sendLoadDim(this.vid, this.lightOn ? this.brightness : 0, 2.5);
+    this.controller.sendLoadDim(this.vid, this.lightOn ? this.brightness : 0, 2.5, this.dimmable);
   }
 
   dispatchDimmerRequest() {
     // this.dimmerRequestTimer = setTimeout(() => {
-      this.controller.sendLoadDim(this.vid, this.lightOn ? this.brightness : 0);
+      this.controller.sendLoadDim(this.vid, this.lightOn ? this.brightness : 0, undefined, this.dimmable);
       this.dimmerRequestTimer = undefined;
     // }, 50);
   }

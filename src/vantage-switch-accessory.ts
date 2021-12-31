@@ -21,6 +21,7 @@ export class VantageSwitch implements AccessoryPlugin, VantageLoadObjectInterfac
   private vid: string;
   private controller: VantageInfusionController;
   private switchOn = false;
+  private dimmable = false;
 
   name: string;
 
@@ -55,7 +56,7 @@ export class VantageSwitch implements AccessoryPlugin, VantageLoadObjectInterfac
       .on(CharacteristicEventTypes.SET, (value: CharacteristicValue, callback: CharacteristicSetCallback) => {
         this.log.debug(`switch ${this.name} set state: ${value ? "ON" : "OFF"}`);
         this.switchOn = value as boolean;
-        this.controller.sendLoadDim(this.vid, this.switchOn ? 100 : 0);
+        this.controller.sendLoadDim(this.vid, this.switchOn ? 100 : 0, undefined, this.dimmable);
         callback();
       });
   }

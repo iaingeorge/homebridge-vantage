@@ -210,10 +210,11 @@ class VantageStaticPlatform implements StaticPlatformPlugin {
     // change Area vid to the corresponding Area object's name
     item.Area = areaName;
 
-    this.log.debug(`New load asked (VID=${item.VID}, Name=${item.Name}, ---)`)
+    this.log.debug(`New load asked (VID=${item.VID}, Name=${item.Name}, LoadType=${item.LoadType} ---)`)
     const callback = (response: { item: any, interface: string, support: boolean }) => {
       if (response.support) {
         let loadType: string | undefined = "";
+        let dimmable: boolean;
         if (this.vidToType(response.item.VID) !== "") {
           loadType = this.vidToType(response.item.VID);
         } else {
@@ -230,11 +231,13 @@ class VantageStaticPlatform implements StaticPlatformPlugin {
           this.accessoriesDict[response.item.VID] = new VantageSwitch(hap, this.log, name, response.item.VID, this.vantageController);
         } else if (loadType == "outlet") {
           this.accessoriesDict[response.item.VID] = new VantageOutlet(hap, this.log, name, response.item.VID, this.vantageController);
+        } else if (loadType == "nondimmable" || item.LoadType == "Fluor. Electronic non-Dim") {
+          this.accessoriesDict[response.item.VID] = new VantageLight(hap, this.log, name, response.item.VID, this.vantageController, dimmable = false);
         } else if (loadType == "dimmer") {
           this.accessoriesDict[response.item.VID] = new VantageDimmer(hap, this.log, name, response.item.VID, this.vantageController, loadType);
         } else {
           // normal light 
-          this.accessoriesDict[response.item.VID] = new VantageLight(hap, this.log, name, response.item.VID, this.vantageController);
+          this.accessoriesDict[response.item.VID] = new VantageLight(hap, this.log, name, response.item.VID, this.vantageController, dimmable = true);
         }
       }
     };

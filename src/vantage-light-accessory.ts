@@ -30,6 +30,7 @@ export class VantageLight implements AccessoryPlugin, VantageLoadObjectInterface
   private controller: VantageInfusionController;
   private lightOn = false;
   private brightness: number;
+  private dimmable = false;
 
   // This property must be existent!!
   name: string;
@@ -37,13 +38,14 @@ export class VantageLight implements AccessoryPlugin, VantageLoadObjectInterface
   private readonly lightService: Service;
   private readonly informationService: Service;
 
-  constructor(hap: HAP, log: Logging, name: string, vid: string, controller: VantageInfusionController) {
+  constructor(hap: HAP, log: Logging, name: string, vid: string, controller: VantageInfusionController, dimmable: boolean) {
     this.log = log;
     this.hap = hap;
     this.name = name;
     this.vid = vid;
     this.controller = controller;
     this.brightness = 100;
+    this.dimmable = dimmable;
 
     this.lightService = new hap.Service.Lightbulb(name);
     this.addLightService();
@@ -67,7 +69,7 @@ export class VantageLight implements AccessoryPlugin, VantageLoadObjectInterface
         this.log.debug(`lightbulb ${this.name} set state: ${value ? "ON" : "OFF"}`);
         this.lightOn = value as boolean;
         this.brightness = this.lightOn ? 100 : 0;
-        this.controller.sendLoadDim(this.vid, this.brightness);
+        this.controller.sendLoadDim(this.vid, this.brightness, undefined, this.dimmable);
         callback();
       });
   }

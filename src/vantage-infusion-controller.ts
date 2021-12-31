@@ -172,14 +172,14 @@ export class VantageInfusionController extends EventEmitter {
   /**
    * Send the set light level to the controller
   */
-  sendLoadDim(vid: string, level: number, time?: number): void {
+  sendLoadDim(vid: string, level: number, time?: number, dimmable?: boolean): void {
     // TODO: reduce feedback (or command) rate
     const thisTime = time || 1;
-    if (level > 0) {
-      this.sendControllerMessage(`INVOKE ${vid} Load.Ramp 6 ${thisTime} ${level}\n`);
-    } else {
+    if (dimmable == false) {
       this.sendControllerMessage(`INVOKE ${vid} Load.SetLevel ${level}\n`);
-    }
+    } else {
+      this.sendControllerMessage(`INVOKE ${vid} Load.Ramp 6 ${thisTime} ${level}\n`);
+    } 
   }
 
   sendIsInterfaceSupported(vid: string, interfaceId: string): void {

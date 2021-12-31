@@ -21,6 +21,7 @@ export class VantageFan implements AccessoryPlugin, VantageLoadObjectInterface {
   private vid: string;
   private controller: VantageInfusionController;
   private fanOn = false;
+  private dimmable = false;
 
   name: string;
 
@@ -55,7 +56,7 @@ export class VantageFan implements AccessoryPlugin, VantageLoadObjectInterface {
       .on(CharacteristicEventTypes.SET, (value: CharacteristicValue, callback: CharacteristicSetCallback) => {
         this.log.debug(`fan ${this.name} set state: ${value ? "ON" : "OFF"}`);
         this.fanOn = value as boolean;
-        this.controller.sendLoadDim(this.vid, this.fanOn ? 100 : 0);
+        this.controller.sendLoadDim(this.vid, this.fanOn ? 100 : 0, undefined, this.dimmable);
         callback();
       });
   }
