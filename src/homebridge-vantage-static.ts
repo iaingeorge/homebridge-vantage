@@ -10,7 +10,7 @@ import { VantageInfusionController, EndDownloadConfigurationEvent, LoadStatusCha
 import * as xml2json from 'xml2json'
 
 const PLUGIN_NAME = "homebridge-vantage-infusion-controller";
-const PLATFORM_NAME = "VantageInfusion";
+const PLATFORM_NAME = "Vantage InFusion";
 
 const BRIDGE_ACCESSORY_LIMIT = 149;
 
@@ -32,7 +32,7 @@ class VantageStaticPlatform implements StaticPlatformPlugin {
   private whitelist: Array<string>;
   private accessoriesCallback: (foundAccessories: AccessoryPlugin[]) => void;
   private api: API;
-  private config: PlatformConfig;
+  private readonly config: PlatformConfig;
 
   constructor(log: Logging, config: PlatformConfig, api: API) {
     this.log = log;

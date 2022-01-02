@@ -1,6 +1,6 @@
 {
     "name": "homebridge-vantage-infusion-controller",
-    "displayName": "Vantage Infusion Controller",
+    "displayName": "Vantage InFusion",
     "version": "0.0.2",
     "description": "VantageControls InFusion plugin for homebridge rewritten in typescript. Forked from original repo: https://github.com/thebeastxdxd/homebridge-vantage",
     "main": "dist/homebridge-vantage-static.js",
@@ -11,7 +11,7 @@
         "postpublish": "npm run clean",
         "test": "echo \"Error: no test specified\" && exit 1"
     },
-    "author": "richard pack",
+    "author": "Richard Pack",
     "engines": {
         "homebridge": ">=1.0.0"
     },
@@ -24,7 +24,7 @@
     ],
     "repository": {
         "type": "git",
-        "url": "https://github.com/richardpack/homebridge-vantage.git"
+        "url": "https://github.com/iaingeorge/homebridge-vantage.git"
     },
     "devDependencies": {
         "@types/libxmljs": "^0.18.6",
