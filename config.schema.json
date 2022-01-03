@@ -7,12 +7,20 @@
   "schema": {
     "type": "object",
     "properties": {
+      
       "ipaddress": {
         "title": "IP Address",
         "type": "string",
         "required": true,
         "format": "hostname"
+      },
+
+      "vidMapping": {
+        "title": "Manually Map VID to a name",
+        "type": "array",
+          
       }
+
     }
   },
   "form": null,
