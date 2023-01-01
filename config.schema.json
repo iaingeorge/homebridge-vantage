@@ -1,5 +1,5 @@
 {
-  "pluginAlias": "Vantage InFusion",
+  "pluginAlias": "Vantage InFusion Neo",
   "pluginType": "platform",
   "singular": false,
   "headerDisplay": "Support for HomeKit by Vantage's Infusion Controller.",
