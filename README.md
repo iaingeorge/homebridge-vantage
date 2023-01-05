@@ -28,13 +28,13 @@ in the config.json you can add `vidMapping`:
     {
         ...under platfrom
         "vidMapping": {
-            "vid": {"Name": "hi", "Type": "fan | switch | outlet"}
+            "vid": {"Name": "hi", "Type": "fan | switch | outlet | dimmer | nondimmable"}
         }
     }
 ```
 Both `Name` and `Type` are optional.
-The only 3 Types supported right now are: fan, switch, and outlet. Which are all basically the same thing,
-the only difference is the way they show up in HomeKit.
+The 5 Types supported right now are: dimmer, nondimmable, fan, switch, and outlet. Fan, switch and outlet are all basically the same thing,
+the only difference is the way they show up in HomeKit. Dimmer is a light that can be dimmed between 0 and 100%, nondimmable is a light that only has the state of on or off.
 
 ### whitelist
 this feature allows you to only add the vids you want:

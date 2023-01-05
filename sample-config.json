@@ -1,8 +1,20 @@
 {
-    "platforms": [{
+    "platforms": [
+        {
         "platform": "Vantage InFusion Neo",
-        "ipaddress": "192.168.1,1"
-        }], 
+        "ipaddress": "192.168.1,1",
+        "controllerSendInterval": 50000,
+        "vidMapping": {
+            "vid": {
+                "Name": "Chosen Name for VID",
+                "Type": "fan | switch | outlet | dimmer | nondimmable"
+            },
+            "104": {
+                "Name": "Foyer-Foyer Chandalier",
+                "Type": "dimmer"
+            }
+        }
+    ], 
     "bridge": {
         "username": "CC:22:3D:E3:CE:31", 
         "name": "Vantage HomeBridge Adapter", 
