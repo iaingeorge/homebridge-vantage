@@ -9,8 +9,8 @@ import { VantageThermostat } from "./vantage-thermostat-accessory";
 import { VantageInfusionController, EndDownloadConfigurationEvent, LoadStatusChangeEvent, ThermostatIndoorTemperatureChangeEvent, ThermostatOutdoorTemperatureChangeEvent } from "./vantage-infusion-controller";
 import * as xml2json from 'xml2json'
 
-const PLUGIN_NAME = "homebridge-vantage-infusion-controller";
-const PLATFORM_NAME = "VantageInfusion";
+const PLUGIN_NAME = "@iaingeorge/homebridge-vantage-infusion-controller-neo";
+const PLATFORM_NAME = "Vantage InFusion Neo";
 
 const BRIDGE_ACCESSORY_LIMIT = 149;
 
@@ -32,7 +32,7 @@ class VantageStaticPlatform implements StaticPlatformPlugin {
   private whitelist: Array<string>;
   private accessoriesCallback: (foundAccessories: AccessoryPlugin[]) => void;
   private api: API;
-  private config: PlatformConfig;
+  private readonly config: PlatformConfig;
 
   constructor(log: Logging, config: PlatformConfig, api: API) {
     this.log = log;
