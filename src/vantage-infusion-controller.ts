@@ -13,6 +13,12 @@ const serverConfigurationPort = 2001;
 
 const configurationPath = '/tmp/vantage.dc';
 
+// 2026-12-09: the configuration download on port 2001 could hang forever (no reply parsed),
+// which stopped Homebridge publishing the bridge. Give each attempt a deadline and retry.
+const configurationTimeoutMs = 60000;
+const configurationRetryDelayMs = 10000;
+const controllerReconnectDelayMs = 10000;
+
 export const LoadStatusChangeEvent = "loadStatusChange";
 export const ThermostatOutdoorTemperatureChangeEvent = "thermostatOutdoorTemperatureChange";
 export const ThermostatIndoorTemperatureChangeEvent = "thermostatIndoorTemperatureChange";
@@ -29,6 +35,10 @@ export class VantageInfusionController extends EventEmitter {
   private interfaces: Record<string, any>;
   private serverController: net.Socket;
   private serverConfiguration: net.Socket;
+  private configurationAttempt: number;
+  private configurationDone: boolean;
+  private configurationTimer?: NodeJS.Timeout;
+  private controllerReconnectTimer?: NodeJS.Timeout;
 
   constructor(log: Logging, ipaddress: string, controllerSendInterval: number = 50000) {
     super();
@@ -37,11 +47,22 @@ export class VantageInfusionController extends EventEmitter {
     this.controllerSendInterval = controllerSendInterval;
     this.serverDatabase = "";
     this.interfaces = {};
+    this.configurationAttempt = 0;
+    this.configurationDone = false;
     this.serverController = new net.Socket();
     this.serverController.setEncoding("ascii");
     this.serverConfiguration = new net.Socket();
     this.serverController.on('data', this.serverControllerDataCallback.bind(this));
-    this.serverConfiguration.on('data', this.serverConfigurationDataCallback.bind(this));
+    // Without an 'error' handler a socket error crashes Homebridge; without 'close'
+    // a dropped command connection silently stops all live updates.
+    this.serverController.on('error', (err) => this.log.warn(`controller connection error: ${err.message}`));
+    this.serverController.on('close', () => {
+      this.log.warn(`controller connection closed; reconnecting in ${controllerReconnectDelayMs / 1000}s`);
+      if (this.controllerReconnectTimer) {
+        clearTimeout(this.controllerReconnectTimer);
+      }
+      this.controllerReconnectTimer = setTimeout(() => this.serverControllerConnect(), controllerReconnectDelayMs);
+    });
     this.log.info("Connecting to VantageInfusion Controller at ", ipaddress);
     this.serverControllerConnect();
   }
@@ -68,12 +89,47 @@ export class VantageInfusionController extends EventEmitter {
    * check how to download it with a single pass procedure)
   */
   serverConfigurationDownload() {
-    // data callback should already be initialized
+    if (this.configurationDone) {
+      return;
+    }
+    this.configurationAttempt += 1;
+    const attempt = this.configurationAttempt;
+    this.log.info(`configuration download: attempt ${attempt}`);
+
+    // Fresh socket and buffer for every attempt, so a half-received reply can't poison the next one.
+    this.serverConfiguration.removeAllListeners();
+    this.serverConfiguration.destroy();
+    this.serverDatabase = "";
+    this.serverConfiguration = new net.Socket();
+    this.serverConfiguration.on('data', this.serverConfigurationDataCallback.bind(this));
+    this.serverConfiguration.on('error', (err) => this.log.warn(`configuration connection error: ${err.message}`));
+
+    if (this.configurationTimer) {
+      clearTimeout(this.configurationTimer);
+    }
+    this.configurationTimer = setTimeout(() => {
+      if (this.configurationDone) {
+        return;
+      }
+      this.log.warn(`configuration download timed out after ${configurationTimeoutMs / 1000}s (attempt ${attempt}); retrying in ${configurationRetryDelayMs / 1000}s`);
+      this.serverConfiguration.destroy();
+      setTimeout(() => this.serverConfigurationDownload(), configurationRetryDelayMs);
+    }, configurationTimeoutMs);
+
     this.serverConfiguration.connect({ host: this.ipaddress, port: serverConfigurationPort }, () => {
-      // Aehm, async method becomes sync...
+      // Ask for one thing at a time. Sending both requests at once let the two XML replies
+      // run together in the buffer, which then never parses. The configuration request is
+      // sent once the interfaces reply has been parsed (see serverConfigurationDataCallback).
       this.sendGetInterfaces();
-      this.sendDownloadConfiguration();
     });
+  }
+
+  private finishConfigurationDownload() {
+    this.configurationDone = true;
+    if (this.configurationTimer) {
+      clearTimeout(this.configurationTimer);
+    }
+    this.serverConfiguration.end();
   }
 
   serverControllerDataCallback(data: Buffer) {
@@ -137,9 +193,19 @@ export class VantageInfusionController extends EventEmitter {
     }
 
     const parsedDatabase = JSON.parse(xml2json.toJson(this.serverDatabase));
-    this.parseInterfaces(parsedDatabase);
-    this.parseConfigurationDatabase(parsedDatabase);
     this.serverDatabase = "";
+
+    if (parsedDatabase.IIntrospection !== undefined) {
+      this.parseInterfaces(parsedDatabase);
+      if (fs.existsSync(configurationPath)) {
+        // cached copy from an earlier run since the last reboot
+        this.parseConfigurationDatabase(parsedDatabase);
+      } else {
+        this.sendDownloadConfiguration();
+      }
+    } else if (parsedDatabase.IBackup !== undefined) {
+      this.parseConfigurationDatabase(parsedDatabase);
+    }
   }
 
   sendControllerMessage(msg: string) {
@@ -232,13 +298,16 @@ export class VantageInfusionController extends EventEmitter {
       this.log.debug("parsing configuration");
       const configuration = Buffer.from(database.IBackup.GetFile.return.File, 'base64').toString("ascii");
       fs.writeFileSync(configurationPath, configuration);
+      this.finishConfigurationDownload();
       this.emit(EndDownloadConfigurationEvent, configuration);
     } else {
       this.log.debug("reading configuration from file");
       fs.readFile(configurationPath, 'utf8', (err, data) => {
         if (!err) {
+          this.finishConfigurationDownload();
           this.emit(EndDownloadConfigurationEvent, data);
         } else {
+          // the retry timer will try a fresh download
           this.log.info("database file does not exist");
         }
       })

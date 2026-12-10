@@ -1,5 +1,5 @@
 {
-  "pluginAlias": "VantageInfusion",
+  "pluginAlias": "Vantage InFusion Neo",
   "pluginType": "platform",
   "singular": false,
   "headerDisplay": "Support for HomeKit by Vantage's Infusion Controller.",
@@ -7,11 +7,55 @@
   "schema": {
     "type": "object",
     "properties": {
+      
       "ipaddress": {
         "title": "IP Address",
         "type": "string",
         "required": true,
         "format": "hostname"
+      },
+
+      "controllerSendInterval": {
+        "title": "Set Sending Interval for Controller in microseconds",
+        "type": "number",
+        "required": false,
+        "default": 50000,
+        "maximum": 100000
+      },
+
+      "vidMapping": {
+        "title": "Manually Map VID to a name",
+        "type": "array",
+        "items": {
+          "title": "VID",
+          "type": "object",
+          "properties": {
+            "key": {
+              "title": "VID",
+              "description": "ID number in the Vantage system for this load.",
+              "type": "string",
+              "required": false
+            },
+            "name": {
+              "title": "Name",
+              "description": "Name the load will be shown in HomeKit as.",
+              "type": "string",
+              "required": false
+            },
+            "type": {
+              "title": "Type",
+              "type": "string",
+              "required": false,
+              "oneOf": [
+                { "title": "Lightbulb - Not Dimmable", "enum": ["nondimmable"]},
+                { "title": "Lightbulb - Dimmable", "enum": ["dimmer"]},
+                { "title": "Outlet - Not Dimmable", "enum": ["outlet"]},
+                { "title": "Switch - Not Dimmable", "enum": ["switch"]},
+                { "title": "Fan", "enum": ["fan"]}
+              ]
+            }
+          }
+        }
       }
     }
   },

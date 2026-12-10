@@ -1,4 +1,8 @@
-# This is a fork of https://github.com/thebeastxdxd/homebridge-vantage
+This is a Fork of richardpack's [homebridge-vantage](https://github.com/richardpack/homebridge-vantage) plugin
+
+# Homebridge Vantage
+
+`homebridge-vantage` is a [Homebridge](https://homebridge.io) plugin that provides HomeKit support to [Legrand's Vantage InFusion](https://www.legrand.us/vantage) home automation and controller hardware. This is based on several older packages including Angeloxx's [original package](https://github.com/angeloxx/homebridge-vantage) and the TypeScript rewrite by [thebeastxdxd](https://github.com/thebeastxdxd/homebridge-vantag) as well as updates by [richardpack](https://github.com/richardpack/homebridge-vantage).
 
 # This plugin is a typescript rewrite of angeloxx's old plugin 
 I didn't really add or remove (atleast I think I didn't) any features.
